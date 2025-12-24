@@ -45,4 +45,20 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function importJobs()
+    {
+        return $this->hasMany(ImportJob::class);
+    }
+
+    public function uploadSessions()
+    {
+        return $this->hasMany(UploadSession::class);
+    }
+
+    public function images()
+    {
+        return $this->hasMany(Image::class);
+    }
+
 }
