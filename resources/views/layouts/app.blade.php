@@ -13,6 +13,12 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <style>
+            nav {
+                position: sticky !important;
+            }
+        </style>
     </head>
     <body class="font-sans antialiased">
         <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
@@ -20,6 +26,11 @@
 
             <!-- Page Heading -->
             @isset($header)
+                @if(session('success'))
+                    <div class="bg-green-100 text-green-800 p-3 mb-4">
+                        {{ session('success') }}
+                    </div>
+                @endif
                 <header class="bg-white dark:bg-gray-800 shadow">
                     <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
@@ -28,8 +39,9 @@
             @endisset
 
             <!-- Page Content -->
-            <main>
-                {{ $slot }}
+            <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                @yield('content')
+                {{--  {{ $slot }}  --}}
             </main>
         </div>
     </body>

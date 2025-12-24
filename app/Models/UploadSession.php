@@ -43,9 +43,11 @@ class UploadSession extends Model
 
     public function incrementUploadedChunks(): void
     {
-        $this->increment('uploaded_chunks');
+        // Recalculate uploaded chunks count to ensure accuracy
+        $actualUploadedCount = $this->chunks()->count();
+        $this->update(['uploaded_chunks' => $actualUploadedCount]);
 
-        if ($this->uploaded_chunks >= $this->total_chunks) {
+        if ($actualUploadedCount >= $this->total_chunks) {
             $this->markCompleted();
         }
     }

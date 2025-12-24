@@ -29,6 +29,6 @@ class GenerateImageVariantsJob implements ShouldQueue
 
     public function failed(Throwable $exception): void
     {
-        $this->image->markFailed();
+        $this->image->markFailed($exception->getMessage());
     }
 }

@@ -17,7 +17,7 @@ class ImageUploadController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'image' => 'required|image|max:51200', // 50MB
+            'image' => 'required|image|max:60000', // 60MB
         ]);
 
         $path = $request->file('image')->store('images/original');
@@ -30,8 +30,13 @@ class ImageUploadController extends Controller
 
         GenerateImageVariantsJob::dispatch($image);
 
-        return redirect()
+        /* return redirect()
             ->back()
-            ->with('success', 'Image uploaded. Processing started.');
+            ->with('success', 'Image uploaded. Processing started.'); */
+
+        return response()->json([
+            'message' => 'Image uploaded. Processing started.',
+            'image_id' => $image->id
+        ]);
     }
 }

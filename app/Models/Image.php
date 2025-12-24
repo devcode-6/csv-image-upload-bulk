@@ -15,7 +15,9 @@ class Image extends Model
         'thumbnail_path',
         'medium_path',
         'large_path',
-        'status'
+        'status',
+        'progress',
+        'error_message'
     ];
 
     /*
@@ -45,8 +47,22 @@ class Image extends Model
         $this->update(['status' => 'completed']);
     }
 
-    public function markFailed(): void
+    /* public function markFailed(): void
     {
         $this->update(['status' => 'failed']);
+    } */
+
+    public function updateProgress(int $percent): void
+    {
+        $this->update(['progress' => $percent]);
     }
+
+    public function markFailed(string $message): void
+    {
+        $this->update([
+            'status' => 'failed',
+            'error_message' => $message
+        ]);
+    }
+
 }
