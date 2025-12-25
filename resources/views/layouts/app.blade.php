@@ -44,5 +44,8 @@
                 {{--  {{ $slot }}  --}}
             </main>
         </div>
+
+        <!-- Global Progress Bar -->
+        @include('components.progress-bar')
     </body>
 </html>

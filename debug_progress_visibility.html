@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Progress Bar Visibility Debug</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-2xl mb-4">Progress Bar Visibility Test</h1>
+
+    <div class="space-y-2 mb-4">
+        <button onclick="testShow()" class="bg-blue-500 text-white px-4 py-2 rounded">Test Show</button>
+        <button onclick="testHide()" class="bg-red-500 text-white px-4 py-2 rounded">Test Hide</button>
+        <button onclick="checkElement()" class="bg-green-500 text-white px-4 py-2 rounded">Check Element</button>
+        <button onclick="forceVisible()" class="bg-purple-500 text-white px-4 py-2 rounded">Force Visible</button>
+    </div>
+
+    <div id="output" class="bg-white p-4 rounded border mb-4 text-sm font-mono"></div>
+
+    <!-- Progress Bar (copy from your component) -->
+    <div id="globalProgressContainer" class="fixed bottom-4 right-4 hidden" style="z-index: 9999;">
+        <div class="bg-white rounded-lg shadow-xl border p-4 w-80">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                    <span class="text-sm font-medium">Importing CSV</span>
+                </div>
+                <button onclick="testHide()" class="text-gray-400 hover:text-gray-600">×</button>
+            </div>
+
+            <div class="mb-2">
+                <div class="flex justify-between text-xs mb-1">
+                    <span>test-file.csv</span>
+                    <span>50%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-blue-500 h-2 rounded-full" style="width: 50%"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-between text-xs mb-2">
+                <span>Processing...</span>
+                <span>50 / 100 rows</span>
+            </div>
+
+            <div class="flex justify-end">
+                <button class="px-3 py-1 text-xs bg-red-500 text-white rounded">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const output = document.getElementById('output');
+            output.innerHTML += new Date().toLocaleTimeString() + ': ' + message + '<br>';
+            output.scrollTop = output.scrollHeight;
+            console.log(message);
+        }
+
+        function testShow() {
+            const container = document.getElementById('globalProgressContainer');
+            log('Before show - classes: ' + container.className);
+            log('Before show - display: ' + getComputedStyle(container).display);
+            log('Before show - visibility: ' + getComputedStyle(container).visibility);
+
+            container.classList.remove('hidden');
+
+            log('After show - classes: ' + container.className);
+            log('After show - display: ' + getComputedStyle(container).display);
+            log('After show - visibility: ' + getComputedStyle(container).visibility);
+        }
+
+        function testHide() {
+            const container = document.getElementById('globalProgressContainer');
+            log('Hiding progress bar');
+            container.classList.add('hidden');
+            log('After hide - classes: ' + container.className);
+        }
+
+        function checkElement() {
+            const container = document.getElementById('globalProgressContainer');
+            if (container) {
+                log('Element found!');
+                log('Classes: ' + container.className);
+                log('Style: ' + container.style.cssText);
+                log('Computed display: ' + getComputedStyle(container).display);
+                log('Computed position: ' + getComputedStyle(container).position);
+                log('Computed z-index: ' + getComputedStyle(container).zIndex);
+                log('Offset parent: ' + (container.offsetParent ? 'exists' : 'null'));
+                log('Client rect: ' + JSON.stringify(container.getBoundingClientRect()));
+            } else {
+                log('Element NOT found!');
+            }
+        }
+
+        function forceVisible() {
+            const container = document.getElementById('globalProgressContainer');
+            log('Forcing visibility with multiple methods...');
+
+            // Remove hidden class
+            container.classList.remove('hidden');
+
+            // Force display
+            container.style.display = 'block';
+            container.style.visibility = 'visible';
+            container.style.opacity = '1';
+
+            // Ensure positioning
+            container.style.position = 'fixed';
+            container.style.bottom = '16px';
+            container.style.right = '16px';
+            container.style.zIndex = '9999';
+
+            log('Forced visible - check bottom right corner!');
+        }
+
+        // Auto-check on load
+        window.addEventListener('load', () => {
+            log('Page loaded, checking element...');
+            checkElement();
+        });
+    </script>
+</body>
+</html>

@@ -24,7 +24,19 @@ class ProcessCsvImportJob implements ShouldQueue
 
     public function handle(CsvImportService $service): void
     {
-        $service->process($this->importJob);
+        \Log::info('ProcessCsvImportJob started', ['import_job_id' => $this->importJob->id]);
+
+        try {
+            $service->process($this->importJob);
+            \Log::info('ProcessCsvImportJob completed successfully', ['import_job_id' => $this->importJob->id]);
+        } catch (\Throwable $e) {
+            \Log::error('ProcessCsvImportJob failed', [
+                'import_job_id' => $this->importJob->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            throw $e;
+        }
     }
 
     public function failed(Throwable $exception): void

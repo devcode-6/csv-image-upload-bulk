@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Progress Bar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="p-8">
+        <h1 class="text-2xl font-bold mb-4">Progress Bar Debug Test</h1>
+        <button id="showProgress" class="bg-blue-500 text-white px-4 py-2 rounded">Show Progress Bar</button>
+        <button id="hideProgress" class="bg-red-500 text-white px-4 py-2 rounded ml-2">Hide Progress Bar</button>
+        <button id="updateProgress" class="bg-green-500 text-white px-4 py-2 rounded ml-2">Update Progress (50%)</button>
+    </div>
+
+    <!-- Progress Bar Component (copied from our component) -->
+    <div id="globalProgressContainer" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 w-80">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">Importing CSV</span>
+                </div>
+                <button id="closeProgress" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mb-2">
+                <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                    <span id="progressFileName">test-file.csv</span>
+                    <span id="progressPercentage">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div id="progressBar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+                <span id="progressStatus">Processing...</span>
+                <span id="progressRows">0 / 100 rows</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('globalProgressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercentage = document.getElementById('progressPercentage');
+        const progressRows = document.getElementById('progressRows');
+
+        document.getElementById('showProgress').addEventListener('click', () => {
+            console.log('Showing progress bar');
+            container.classList.remove('hidden');
+        });
+
+        document.getElementById('hideProgress').addEventListener('click', () => {
+            console.log('Hiding progress bar');
+            container.classList.add('hidden');
+        });
+
+        document.getElementById('updateProgress').addEventListener('click', () => {
+            console.log('Updating progress to 50%');
+            progressBar.style.width = '50%';
+            progressPercentage.textContent = '50%';
+            progressRows.textContent = '50 / 100 rows';
+        });
+
+        document.getElementById('closeProgress').addEventListener('click', () => {
+            console.log('Close button clicked');
+            container.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>

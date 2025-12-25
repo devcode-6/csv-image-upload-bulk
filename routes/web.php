@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Models\Image;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\CsvImportController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\ChunkUploadController;
@@ -23,6 +24,9 @@ Route::middleware('auth')->group(function () {
     // CSV Import
     Route::get('/csv-import', [CsvImportController::class, 'index'])->name('csv.import');
     Route::post('/csv-import', [CsvImportController::class, 'store'])->name('csv.import');
+    Route::get('/csv-import/progress/{id}', [CsvImportController::class, 'progress'])->name('csv.progress');
+    Route::get('/csv-import/active', [CsvImportController::class, 'activeImports'])->name('csv.active');
+    Route::post('/csv-import/cancel/{id}', [CsvImportController::class, 'cancel'])->name('csv.cancel');
 
     // Image Upload
     Route::get('/image-upload', [ImageUploadController::class, 'index'])->name('image.upload');

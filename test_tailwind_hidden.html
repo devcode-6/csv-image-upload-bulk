@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tailwind Hidden Class Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-2xl mb-4">Tailwind Hidden Class Test</h1>
+
+    <div class="space-y-4">
+        <button onclick="toggleVisibility()" class="bg-blue-500 text-white px-4 py-2 rounded">
+            Toggle Visibility
+        </button>
+
+        <div id="testElement" class="hidden fixed bottom-4 right-4 bg-white p-4 rounded shadow-lg border">
+            <p>This should appear in bottom-right when shown</p>
+            <p>Currently: <span id="status">Hidden</span></p>
+        </div>
+
+        <div class="bg-white p-4 rounded border">
+            <h3 class="font-bold mb-2">Test Results:</h3>
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const results = document.getElementById('results');
+            results.innerHTML += '<div>' + new Date().toLocaleTimeString() + ': ' + message + '</div>';
+        }
+
+        function toggleVisibility() {
+            const element = document.getElementById('testElement');
+            const status = document.getElementById('status');
+
+            if (element.classList.contains('hidden')) {
+                element.classList.remove('hidden');
+                status.textContent = 'Visible';
+                log('Removed hidden class - element should be visible');
+            } else {
+                element.classList.add('hidden');
+                status.textContent = 'Hidden';
+                log('Added hidden class - element should be hidden');
+            }
+
+            log('Current classes: ' + element.className);
+            log('Computed display: ' + getComputedStyle(element).display);
+        }
+
+        // Test on load
+        window.addEventListener('load', () => {
+            const element = document.getElementById('testElement');
+            log('Page loaded');
+            log('Element classes: ' + element.className);
+            log('Computed display: ' + getComputedStyle(element).display);
+            log('Tailwind should make this element display:none');
+        });
+    </script>
+</body>
+</html>
