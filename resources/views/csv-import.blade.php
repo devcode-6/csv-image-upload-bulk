@@ -2,14 +2,9 @@
 
 @section('content')
 <div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mx-auto">
+    <div class="max-w-6xl mx-auto">
         <!-- Header -->
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl mb-4 shadow-lg">
-                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                </svg>
-            </div>
             <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">CSV Import</h1>
             <p class="text-gray-600 dark:text-gray-400">Upload your CSV file to import data in bulk</p>
         </div>
@@ -19,65 +14,93 @@
             <form method="POST" action="{{ route('csv.import') }}" enctype="multipart/form-data" id="csvForm">
                 @csrf
 
-                <!-- Drag & Drop Area -->
+                <!-- Main Content Area -->
                 <div class="p-8">
-                    <div id="dropZone" class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-12 text-center hover:border-blue-500 dark:hover:border-blue-500 transition-all duration-300 cursor-pointer group">
-                        <input type="file" name="csv_file" id="csvFile" required accept=".csv" class="hidden">
+                    <div class="flex gap-6 items-start">
+                        <!-- Drag & Drop Area -->
+                        <div class="flex-1 border-r border-gray-200 dark:border-gray-700 pr-6">
+                            <div id="dropZone" class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-12 text-center hover:border-blue-500 dark:hover:border-blue-500 transition-all duration-300 cursor-pointer group h-[400px] flex items-center justify-center">
+                                <input type="file" name="csv_file" id="csvFile" required accept=".csv" class="hidden">
 
-                        <div id="uploadPrompt">
-                            <div class="w-20 h-20 mx-auto mb-4 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                <svg class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
+                                <div id="uploadPrompt" class="w-full">
+                                    <div class="w-20 h-20 mx-auto mb-4 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                        <svg class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Drop your CSV file here</h3>
+                                    <p class="text-gray-600 dark:text-gray-400 mb-4">or click to browse</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-500">Supports: .csv files up to 50MB</p>
+                                </div>
+
+                                <div id="fileInfo" class="hidden w-full">
+                                    <div class="w-20 h-20 mx-auto mb-4 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center">
+                                        <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2" id="fileName"></h3>
+                                    <p class="text-gray-600 dark:text-gray-400 mb-2" id="fileSize"></p>
+                                    <button type="button" id="changeFile" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">
+                                        Choose a different file
+                                    </button>
+                                </div>
                             </div>
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Drop your CSV file here</h3>
-                            <p class="text-gray-600 dark:text-gray-400 mb-4">or click to browse</p>
-                            <p class="text-sm text-gray-500 dark:text-gray-500">Supports: .csv files up to 50MB</p>
                         </div>
 
-                        <div id="fileInfo" class="hidden">
-                            <div class="w-20 h-20 mx-auto mb-4 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center">
-                                <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                        <!-- File Requirements -->
+                        <div class="w-80 space-y-4">
+                            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
+                                <div class="flex items-start">
+                                    <svg class="w-5 h-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div class="text-sm">
+                                        <p class="font-semibold text-blue-800 dark:text-blue-200 mb-1">CSV Requirements</p>
+                                        <ul class="list-disc list-inside space-y-1 text-blue-700 dark:text-blue-300">
+                                            <li>First row: column headers</li>
+                                            <li>Use comma (,) delimiter</li>
+                                            <li>UTF-8 encoding</li>
+                                        </ul>
+                                    </div>
+                                </div>
                             </div>
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2" id="fileName"></h3>
-                            <p class="text-gray-600 dark:text-gray-400 mb-2" id="fileSize"></p>
-                            <button type="button" id="changeFile" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">
-                                Choose a different file
-                            </button>
-                        </div>
-                    </div>
 
-                    <!-- File Requirements -->
-                    <div class="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
-                        <div class="flex items-start">
-                            <svg class="w-5 h-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <div class="text-sm text-blue-800 dark:text-blue-200">
-                                <p class="font-semibold mb-1">CSV File Requirements:</p>
-                                <ul class="list-disc list-inside space-y-1 text-blue-700 dark:text-blue-300">
-                                    <li>First row should contain column headers</li>
-                                    <li>Use comma (,) as delimiter</li>
-                                    <li>UTF-8 encoding recommended</li>
-                                </ul>
+                            <div class="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 border border-green-100 dark:border-green-800">
+                                <div class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-500 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                    <div class="text-sm">
+                                        <p class="font-semibold text-green-800 dark:text-green-200 mb-1">Fast Processing</p>
+                                        <p class="text-green-700 dark:text-green-300">Bulk import with progress tracking</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Footer -->
-                <div class="bg-gray-50 dark:bg-gray-900/50 px-8 py-6 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                    <a href="{{ route('dashboard') }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium transition-colors">
-                        Cancel
-                    </a>
-                    <button type="submit" id="submitBtn" disabled class="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center space-x-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                        </svg>
-                        <span>Upload & Import</span>
-                    </button>
+                <div class="bg-gray-50 dark:bg-gray-900/50 px-8 py-5 border-t border-gray-200 dark:border-gray-700">
+                    <div class="p-4 flex items-center justify-between max-w-7xl mx-auto">
+                        <a href="{{ route('dashboard') }}"
+                           class="inline-flex items-center px-4 py-2 bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700 font-medium transition-colors rounded-lg shadow-sm hover:shadow-md">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                            </svg>
+                            Cancel
+                        </a>
+
+                        <button type="submit" id="submitBtn"
+                                disabled
+                                class="bg-green-600 hover:bg-green-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-semibold shadow-sm hover:shadow-md disabled:shadow-none transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 flex items-center space-x-2">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span>Upload & Import</span>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -86,16 +109,16 @@
         <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl">
             <h3 class="text-sm font-semibold text-yellow-800 dark:text-yellow-200 mb-2">Debug Controls</h3>
             <div class="flex flex-wrap gap-2">
-                <button type="button" id="testProgressBar" class="bg-yellow-500 text-white px-3 py-1 rounded text-sm">
+                <button type="button" id="testProgressBar" class="bg-gray-500 text-white px-3 py-1 rounded text-sm">
                     Test Progress Bar
                 </button>
-                <button type="button" id="checkActiveImports" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">
+                <button type="button" id="checkActiveImports" class="bg-gray-500 text-white px-3 py-1 rounded text-sm">
                     Check Active Imports
                 </button>
-                <button type="button" id="clearStorage" class="bg-red-500 text-white px-3 py-1 rounded text-sm">
+                <button type="button" id="clearStorage" class="bg-red-600 text-white px-3 py-1 rounded text-sm">
                     Clear Storage
                 </button>
-                <button type="button" onclick="window.testShowProgress?.()" class="bg-green-500 text-white px-3 py-1 rounded text-sm">
+                <button type="button" onclick="window.testShowProgress?.()" class="bg-gray-500 text-white px-3 py-1 rounded text-sm">
                     Force Show
                 </button>
                 <button type="button" onclick="window.testHideProgress?.()" class="bg-gray-500 text-white px-3 py-1 rounded text-sm">
@@ -104,10 +127,10 @@
                 <button type="button" id="cancelCurrentImport" class="bg-red-600 text-white px-3 py-1 rounded text-sm">
                     Cancel Current Import
                 </button>
-                <button type="button" id="directShow" class="bg-purple-500 text-white px-3 py-1 rounded text-sm">
+                <button type="button" id="directShow" class="bg-gray-500 text-white px-3 py-1 rounded text-sm">
                     Direct Show
                 </button>
-                <button type="button" id="showTestProgress" class="bg-indigo-500 text-white px-3 py-1 rounded text-sm">
+                <button type="button" id="showTestProgress" class="bg-gray-500 text-white px-3 py-1 rounded text-sm">
                     Show Test Progress
                 </button>
             </div>

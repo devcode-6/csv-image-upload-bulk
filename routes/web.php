@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Models\Image;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\CsvImportController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\ChunkUploadController;
@@ -59,7 +60,7 @@ Route::middleware('auth')->group(function () {
     })->name('upload.sessions');
 
     Route::get('/image-status/{image}', function (Image $image) {
-        return response()->json([
+        $response = [
             'status' => $image->status,
             'progress' => $image->progress,
             'error' => $image->error_message,
@@ -69,7 +70,66 @@ Route::middleware('auth')->group(function () {
             'image_url' => $image->thumbnail_path
                 ? asset('storage/' . $image->thumbnail_path)
                 : null,
-        ]);
+        ];
+
+        // Add processing statistics when completed
+        if ($image->status === 'completed') {
+            // Calculate file sizes for all variants
+            $originalSize = 0;
+            $thumbnailSize = 0;
+            $mediumSize = 0;
+            $largeSize = 0;
+            $totalVariantSize = 0;
+
+            // Check original file in private/uploads
+            if ($image->original_path && file_exists(storage_path('app/private/' . $image->original_path))) {
+                $originalSize = filesize(storage_path('app/private/' . $image->original_path));
+            }
+
+            // Check variant files in private/public/images
+            if ($image->thumbnail_path && file_exists(storage_path('app/private/public/' . $image->thumbnail_path))) {
+                $thumbnailSize = filesize(storage_path('app/private/public/' . $image->thumbnail_path));
+                $totalVariantSize += $thumbnailSize;
+            }
+
+            if ($image->medium_path && file_exists(storage_path('app/private/public/' . $image->medium_path))) {
+                $mediumSize = filesize(storage_path('app/private/public/' . $image->medium_path));
+                $totalVariantSize += $mediumSize;
+            }
+
+            if ($image->large_path && file_exists(storage_path('app/private/public/' . $image->large_path))) {
+                $largeSize = filesize(storage_path('app/private/public/' . $image->large_path));
+                $totalVariantSize += $largeSize;
+            }
+
+            $variantsCreated = collect([
+                'thumbnail' => $image->thumbnail_path ? true : false,
+                'medium' => $image->medium_path ? true : false,
+                'large' => $image->large_path ? true : false,
+            ]);
+
+            $response['statistics'] = [
+                'original_size' => $originalSize,
+                'file_sizes' => [
+                    'original' => $originalSize,
+                    'thumbnail' => $thumbnailSize,
+                    'medium' => $mediumSize,
+                    'large' => $largeSize,
+                    'total_variants' => $totalVariantSize,
+                ],
+                'variants_created' => $variantsCreated->toArray(),
+                'variants_count' => $variantsCreated->filter()->count(),
+                'processing_time' => $image->updated_at->diffInSeconds($image->created_at),
+                'compression_ratio' => $originalSize > 0 ? round((($originalSize - $totalVariantSize) / $originalSize) * 100, 1) : 0,
+                'space_saved' => $originalSize - $totalVariantSize,
+                'created_at' => $image->created_at->format('Y-m-d H:i:s'),
+                'completed_at' => $image->updated_at->format('Y-m-d H:i:s'),
+                'file_name' => basename($image->original_path),
+                'success_rate' => 100, // Since we're in completed status
+            ];
+        }
+
+        return response()->json($response);
     })->middleware('auth');
 
     Route::post('/image-retry/{image}', function (Image $image) {
@@ -82,6 +142,39 @@ Route::middleware('auth')->group(function () {
         \App\Jobs\GenerateImageVariantsJob::dispatch($image);
 
         return response()->json(['message' => 'Retry started']);
+    })->middleware('auth');
+
+    // Processing Statistics Dashboard
+    Route::get('/processing-stats', function () {
+        $stats = [
+            'queue' => [
+                'pending' => DB::table('jobs')->count(),
+                'failed' => DB::table('failed_jobs')->count(),
+            ],
+            'images' => [
+                'total' => Image::count(),
+                'pending' => Image::where('status', 'pending')->count(),
+                'processing' => Image::where('status', 'processing')->count(),
+                'completed' => Image::where('status', 'completed')->count(),
+                'failed' => Image::where('status', 'failed')->count(),
+            ],
+            'recent' => Image::orderBy('created_at', 'desc')
+                ->take(10)
+                ->get()
+                ->map(function ($image) {
+                    return [
+                        'id' => $image->id,
+                        'status' => $image->status,
+                        'progress' => $image->progress,
+                        'created_at' => $image->created_at->format('Y-m-d H:i:s'),
+                        'processing_time' => $image->status === 'completed'
+                            ? $image->updated_at->diffInSeconds($image->created_at)
+                            : null,
+                    ];
+                }),
+        ];
+
+        return response()->json($stats);
     })->middleware('auth');
 });
 

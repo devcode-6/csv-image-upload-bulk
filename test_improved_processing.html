@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Processing Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8">Image Processing System Test</h1>
+
+        <!-- System Status -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">System Status</h2>
+            <div id="systemStatus" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center p-4 bg-blue-50 rounded">
+                    <div class="text-2xl font-bold text-blue-600" id="pendingJobs">-</div>
+                    <div class="text-sm text-gray-600">Pending Jobs</div>
+                </div>
+                <div class="text-center p-4 bg-green-50 rounded">
+                    <div class="text-2xl font-bold text-green-600" id="completedImages">-</div>
+                    <div class="text-sm text-gray-600">Completed</div>
+                </div>
+                <div class="text-center p-4 bg-yellow-50 rounded">
+                    <div class="text-2xl font-bold text-yellow-600" id="processingImages">-</div>
+                    <div class="text-sm text-gray-600">Processing</div>
+                </div>
+                <div class="text-center p-4 bg-red-50 rounded">
+                    <div class="text-2xl font-bold text-red-600" id="failedImages">-</div>
+                    <div class="text-sm text-gray-600">Failed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Images -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4">Recent Images</h2>
+            <div id="recentImages" class="space-y-2">
+                <div class="text-gray-500">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-8">
+            <h3 class="text-lg font-semibold text-blue-800 mb-2">Testing Instructions</h3>
+            <ol class="list-decimal list-inside text-blue-700 space-y-1">
+                <li>Make sure the queue worker is running: <code class="bg-blue-100 px-2 py-1 rounded">php artisan queue:work</code></li>
+                <li>Or use the batch file: <code class="bg-blue-100 px-2 py-1 rounded">start-queue.bat</code></li>
+                <li>Upload an image through the main upload form</li>
+                <li>Watch the real-time progress updates</li>
+                <li>View processing statistics when complete</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        async function updateStats() {
+            try {
+                const response = await fetch('/processing-stats');
+                const data = await response.json();
+
+                // Update counters
+                document.getElementById('pendingJobs').textContent = data.queue.pending;
+                document.getElementById('completedImages').textContent = data.images.completed;
+                document.getElementById('processingImages').textContent = data.images.processing;
+                document.getElementById('failedImages').textContent = data.images.failed;
+
+                // Update recent images
+                const recentContainer = document.getElementById('recentImages');
+                if (data.recent.length > 0) {
+                    recentContainer.innerHTML = data.recent.map(image => {
+                        const statusIcon = {
+                            'pending': '⏳',
+                            'processing': '🔄',
+                            'completed': '✅',
+                            'failed': '❌'
+                        }[image.status] || '❓';
+
+                        const progress = image.progress ? ` (${image.progress}%)` : '';
+                        const processingTime = image.processing_time ? ` - ${image.processing_time}s` : '';
+
+                        return `
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-lg">${statusIcon}</span>
+                                    <span class="font-medium">Image #${image.id}</span>
+                                    <span class="text-sm text-gray-600">${image.status}${progress}</span>
+                                </div>
+                                <div class="text-sm text-gray-500">
+                                    ${image.created_at}${processingTime}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    recentContainer.innerHTML = '<div class="text-gray-500">No images found</div>';
+                }
+
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        // Update stats every 2 seconds
+        updateStats();
+        setInterval(updateStats, 2000);
+    </script>
+</body>
+</html>

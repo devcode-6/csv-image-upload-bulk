@@ -1,15 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-12 px-4 sm:px-6 lg:px-8">
+<div class="py-4 px-4 sm:px-6 lg:px-8">     {{-- bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800  --}}
     <div class="max-w-3xl mx-auto">
         <!-- Header -->
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl mb-4 shadow-lg">
-                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-            </div>
             <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">Image Upload</h1>
             <p class="text-gray-600 dark:text-gray-400">Upload high-quality images with ease</p>
         </div>
@@ -19,70 +14,75 @@
             <form id="imageForm" enctype="multipart/form-data">
                 @csrf
 
-                <!-- Drag & Drop Area -->
-                <div class="p-8 w-1/2 mx-auto">
-                    <div id="dropZone" class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-12 text-center hover:border-green-500 dark:hover:border-green-500 transition-all duration-300 cursor-pointer group">
-                        <input type="file" name="image" id="imageFile" required accept="image/*" class="hidden">
+                <!-- Main Content Area -->
+                <div class="p-8">
+                    <div class="flex gap-6 items-start">
+                        <!-- Drag & Drop Area -->
+                        <div class="flex-1">
+                            <div id="dropZone" class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-12 text-center hover:border-green-500 dark:hover:border-green-500 transition-all duration-300 cursor-pointer group h-[400px] flex items-center justify-center">
+                                <input type="file" name="image" id="imageFile" required accept="image/*" class="hidden">
 
-                        <div id="uploadPrompt">
-                            <div class="w-20 h-20 mx-auto mb-4 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                            </div>
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Drop your image here</h3>
-                            <p class="text-gray-600 dark:text-gray-400 mb-4">or click to browse</p>
-                            <p class="text-sm text-gray-500 dark:text-gray-500">Supports: JPG, PNG, GIF, WebP up to 10MB</p>
-                        </div>
+                                <div id="uploadPrompt" class="w-full border border-gray-300 rounded-xl">
+                                    <div class="w-20 h-20 mx-auto mb-4 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                        <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Drop your image here</h3>
+                                    <p class="text-gray-600 dark:text-gray-400 mb-4">or click to browse</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-500">Supports: JPG, PNG, GIF, WebP up to 10MB</p>
+                                </div>
 
-                        <div id="imagePreview" class="hidden">
-                            <div class="relative inline-block">
-                                <img id="previewImg" src="" alt="Preview" class="max-w-full max-h-96 rounded-xl shadow-lg">
-                                <button type="button" id="removeImage" class="absolute -top-3 -right-3 w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-lg transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
+                                <div id="imagePreview" class="hidden w-full h-full flex flex-col items-center justify-center">
+                                    <div class="relative w-full h-full flex items-center justify-center" style="width: 33%">
+                                        <img id="previewImg" src="" alt="Preview" class="max-w-full max-h-full object-contain rounded-xl shadow-lg">
+                                        <button type="button" id="removeImage" class="absolute top-2 right-2 w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-lg transition-colors" style="background: #ff000040">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="mt-4 text-center">
+                                        <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-1" id="fileName"></h3>
+                                        <p class="text-gray-600 dark:text-gray-400 text-sm" id="fileSize"></p>
+                                        <p class="text-gray-500 dark:text-gray-500 text-sm mt-1" id="fileDimensions"></p>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="mt-4">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1" id="fileName"></h3>
-                                <p class="text-gray-600 dark:text-gray-400 text-sm" id="fileSize"></p>
-                                <p class="text-gray-500 dark:text-gray-500 text-sm mt-1" id="fileDimensions"></p>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Loading Progress -->
-                    <div id="loadingProgress" class="hidden w-full">
-                        <div class="text-center">
-                            <div class="w-20 h-20 mx-auto mb-4 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center">
-                                <img src="https://i.gifer.com/ZZ5H.gif" alt="Loading" class="w-10 h-10">
-                            </div>
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Generating Preview</h3>
-                        </div>
-                    </div>
-
-                    <!-- Upload Tips -->
-                    <div class="mt-6 grid md:grid-cols-2 gap-4">
-                        <div class="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 border border-green-100 dark:border-green-800">
-                            <div class="flex items-start">
-                                <svg class="w-5 h-5 text-green-500 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <div class="text-sm">
-                                    <p class="font-semibold text-green-800 dark:text-green-200 mb-1">Best Quality</p>
-                                    <p class="text-green-700 dark:text-green-300">Upload high-resolution images for best results</p>
+                            <!-- Loading Progress -->
+                            <div id="loadingProgress" class="hidden w-full mt-4">
+                                <div class="text-center">
+                                    <div class="w-20 h-20 mx-auto mb-4 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center">
+                                        <img src="https://i.gifer.com/ZZ5H.gif" alt="Loading" class="w-10 h-10">
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Generating Preview</h3>
                                 </div>
                             </div>
                         </div>
-                        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
-                            <div class="flex items-start">
-                                <svg class="w-5 h-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                                <div class="text-sm">
-                                    <p class="font-semibold text-blue-800 dark:text-blue-200 mb-1">Fast Processing</p>
-                                    <p class="text-blue-700 dark:text-blue-300">Optimized compression & quick uploads</p>
+
+                        <!-- Upload Tips -->
+                        <div class="w-80 space-y-4">
+                            <div class="mt-3 bg-green-50 dark:bg-green-900/20 rounded-xl p-4 border border-green-100 dark:border-green-800">
+                                <div class="flex items-start py-3">
+                                    <svg class="w-5 h-5 text-green-500 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div class="text-sm">
+                                        <p class="font-semibold text-green-800 dark:text-green-200 mb-1">Best Quality</p>
+                                        <p class="text-green-700 dark:text-green-300">Upload high-resolution images for best results</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
+                                <div class="flex items-start py-3">
+                                    <svg class="w-5 h-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                    <div class="text-sm">
+                                        <p class="font-semibold text-blue-800 dark:text-blue-200 mb-1">Fast Processing</p>
+                                        <p class="text-blue-700 dark:text-blue-300">Optimized compression & quick uploads</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -90,16 +90,25 @@
                 </div>
 
                 <!-- Footer -->
-                <div class="bg-gray-50 dark:bg-gray-900/50 px-8 py-6 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                    <a href="{{ route('dashboard') }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white font-medium transition-colors">
-                        Cancel
-                    </a>
-                    <button id="submitBtn" disabled class="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center space-x-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                        </svg>
-                        <span>Upload Image</span>
-                    </button>
+                <div class="bg-gray-50 dark:bg-gray-900/50 px-8 py-5 border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between max-w-7xl mx-auto p-4">
+                        <a href="{{ route('dashboard') }}"
+                            class="btn btn-danger inline-flex items-center px-4 py-2 bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700 font-medium transition-colors rounded-lg shadow-sm hover:shadow-md">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                            </svg>
+                            Cancel
+                        </a>
+
+                        <button id="submitBtn"
+                                disabled
+                                class="bg-green-600 hover:bg-green-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-semibold shadow-sm hover:shadow-md disabled:shadow-none transform hover:-translate-y-0.5 disabled:transform-none transition-all duration-200 flex items-center space-x-2">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span>Upload Image</span>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -138,10 +147,10 @@
 
 <!-- Processing Modal -->
 <div id="processingModal"
-     class="fixed inset-0 bg-black/50 hidden items-center justify-center">
+     class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 overflow-y-auto flex mt-8">
 
-    <div class="bg-white w-[400px] p-6 rounded shadow">
-        <h2 class="text-lg font-bold mb-2">Processing Image</h2>
+    <div class="bg-white w-[500px] max-h-[80vh] overflow-y-auto p-6 rounded-lg shadow-xl my-8">
+        <h2 class="text-xl font-bold mb-3">Processing Image</h2>
 
         <p id="processStatus" class="text-gray-600 mb-4">
             Uploading...
@@ -157,28 +166,34 @@
             </div>
         </div>
 
-        <div class="w-full bg-gray-200 rounded h-3 mb-4">
+        <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
             <div id="progressBar"
-                 class="bg-green-600 h-3 rounded w-0 transition-all">
+                 class="bg-gradient-to-r from-green-500 to-green-600 h-4 rounded-full w-0 transition-all duration-300 flex items-center justify-end pr-2">
+                <span id="progressText" class="text-xs text-white font-medium"></span>
             </div>
         </div>
 
-        <img id="previewImage"
-             class="hidden mt-4 rounded border" />
+        {{-- <img id="previewImage"
+             class="hidden mt-4 rounded-lg border max-w-full h-auto" /> --}}
+        <span id="previewImage"></span>
 
-        <button onclick="closeModal()"
-                class="mt-4 text-sm text-gray-500">
-            Close
-        </button>
+        <!-- Statistics will be inserted here -->
+
+        <p id="errorText" class="hidden text-red-600 text-sm mt-3 p-3 bg-red-50 border border-red-200 rounded"></p>
+
+        <div class="flex justify-center items-center mt-6">
+            <button id="closeModal" onclick="closeModalAndReload()"
+                    class="hidden bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                Close & Continue
+            </button>
+
+            <button id="retryBtn"
+                    onclick="retryImage()"
+                    class="hidden bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
+                Retry Processing
+            </button>
+        </div>
     </div>
-
-    <p id="errorText" class="hidden text-red-600 text-sm mt-2"></p>
-
-    <button id="retryBtn"
-            onclick="retryImage()"
-            class="hidden mt-4 bg-red-600 text-white px-4 py-2 rounded">
-        Retry Processing
-    </button>
 </div>
 
 
@@ -191,7 +206,7 @@ function openModal() {
     document.getElementById('processingModal').classList.add('flex');
     document.getElementById('processStatus').textContent = 'Uploading...';
     document.getElementById('progressBar').style.width = '0%';
-    document.getElementById('previewImage').classList.add('hidden');
+    // document.getElementById('previewImage').classList.add('hidden');
     document.getElementById('errorText').classList.add('hidden');
     document.getElementById('retryBtn').classList.add('hidden');
     document.getElementById('resumeIndicator').classList.add('hidden');
@@ -203,10 +218,22 @@ function closeModal() {
     if (pollingInterval) {
         clearInterval(pollingInterval);
     }
+    // Remove any existing statistics
+    const existingStats = document.getElementById('processingStats');
+    if (existingStats) {
+        existingStats.remove();
+    }
+}
+
+function closeModalAndReload() {
+    closeModal();
+    window.location.reload();
 }
 
 async function startPolling(imageId) {
     let progress = 0;
+    let lastStatus = '';
+    let statisticsShown = false; // Flag to prevent duplicate statistics
 
     pollingInterval = setInterval(async () => {
         try {
@@ -214,38 +241,62 @@ async function startPolling(imageId) {
             const data = await res.json();
 
             // Update progress
-            if (data.progress) {
+            if (data.progress !== undefined) {
                 progress = data.progress;
-                document.getElementById('progressBar').style.width = progress + '%';
+                const progressBar = document.getElementById('progressBar');
+                const progressText = document.getElementById('progressText');
+                progressBar.style.width = progress + '%';
+                progressText.textContent = progress > 10 ? progress + '%' : '';
             }
 
-            // Update status message
-            document.getElementById('processStatus').textContent = data.status || 'Processing...';
+            // Update status message with more detailed info
+            let statusMessage = '';
+            if (data.status === 'processing') {
+                if (progress < 15) {
+                    statusMessage = 'Initializing image processing...';
+                } else if (progress < 40) {
+                    statusMessage = 'Creating thumbnail...';
+                } else if (progress < 70) {
+                    statusMessage = 'Generating medium size...';
+                } else if (progress < 95) {
+                    statusMessage = 'Creating large variant...';
+                } else {
+                    statusMessage = 'Finalizing...';
+                }
+                statusMessage += ` (${progress}%)`;
+            } else {
+                statusMessage = data.status || 'Processing...';
+            }
+
+            document.getElementById('processStatus').textContent = statusMessage;
 
             // Check if completed
             if (data.status === 'completed') {
                 clearInterval(pollingInterval);
                 document.getElementById('progressBar').style.width = '100%';
-                document.getElementById('processStatus').textContent = 'Upload Complete!';
+                document.getElementById('progressText').textContent = '100%';
+                document.getElementById('processStatus').textContent = 'Processing Complete!';
 
                 // Show preview if available
                 if (data.image_url) {
-                    const previewImage = document.getElementById('previewImage');
-                    previewImage.src = data.image_url;
-                    previewImage.classList.remove('hidden');
+                    // const previewImage = document.getElementById('previewImage');
+                    // previewImage.src = data.image_url;
+                    // previewImage.classList.remove('hidden');
                 }
 
-                // Close modal after 2 seconds
-                setTimeout(() => {
-                    closeModal();
-                    window.location.reload(); // or redirect to success page
-                }, 2000);
+                // Show statistics if available and not already shown
+                if (data.statistics && !statisticsShown) {
+                    showProcessingStatistics(data.statistics);
+                    statisticsShown = true;
+                }
+
+                // No auto-hide - user must click close button to continue
             }
 
             // Check if failed
             if (data.status === 'failed') {
                 clearInterval(pollingInterval);
-                document.getElementById('processStatus').textContent = 'Upload Failed';
+                document.getElementById('processStatus').textContent = 'Processing Failed';
                 document.getElementById('errorText').textContent = data.error || 'An error occurred';
                 document.getElementById('errorText').classList.remove('hidden');
                 document.getElementById('retryBtn').classList.remove('hidden');
@@ -253,12 +304,142 @@ async function startPolling(imageId) {
         } catch (error) {
             console.error('Polling error:', error);
         }
-    }, 1000); // Poll every second
+    }, 500); // Poll every 500ms for more responsive updates
 }
 
 function retryImage() {
     closeModal();
     document.getElementById('imageForm').requestSubmit();
+}
+
+// Show processing statistics
+function showProcessingStatistics(stats) {
+    // Remove any existing statistics to prevent duplicates
+    const existingStats = document.getElementById('processingStats');
+    if (existingStats) {
+        existingStats.remove();
+    }
+
+    const statisticsHtml = `
+        <div id="processingStats" class="mt-4bg-gradient-to-r from-green-50 to-emerald-50 shadow-sm">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-xl font-bold text-green-800">🎉 Processing Complete!</h3>
+            </div>
+
+            <!-- File Information -->
+            <div class="mb-4 p-3 bg-white rounded-lg border border-green-100">
+                <h4 class="font-semibold text-gray-800 mb-2">📁 File Information</h4>
+                <div class="grid grid-cols-2 gap-3 text-sm space-y-2">
+                    <div class="flex justify-between">
+                        <span class="font-medium text-gray-700">File Name:</span>
+                        <span class="text-gray-600 block truncate">${stats.file_name}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium text-gray-700">Original Size:</span>
+                        <span class="text-gray-600">${formatFileSize(stats.original_size)}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <!-- Processing Results -->
+                <div class="flex-1 mb-4 p-3 bg-white rounded-lg border border-green-100">
+                    <h4 class="font-semibold text-gray-800 mb-2">⚡ Processing Results</h4>
+                    <div class="grid grid-cols-2 gap-3 text-sm space-y-2" style="line-height: 1rem;">
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Processing Time:</span>
+                            <span class="text-gray-600">${stats.processing_time}s</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Variants Created:</span>
+                            <span class="text-gray-600">${stats.variants_count}/3</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Success Rate:</span>
+                            <span class="text-green-600 font-semibold">${stats.success_rate}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Completed At:</span>
+                            <span class="text-gray-600">${new Date(stats.completed_at).toLocaleTimeString()}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Sizes Breakdown -->
+                <div class="flex-1 mb-4 p-3 bg-white rounded-lg border border-green-100">
+                    <h4 class="font-semibold text-gray-800 mb-2">📊 File Sizes</h4>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-700">Original:</span>
+                            <span class="text-gray-600 font-medium">${formatFileSize(stats.file_sizes.original)}</span>
+                        </div>
+                        ${stats.variants_created.thumbnail ? `
+                        <div class="flex justify-between">
+                            <span class="text-gray-700">Thumbnail:</span>
+                            <span class="text-gray-600">${formatFileSize(stats.file_sizes.thumbnail)}</span>
+                        </div>` : ''}
+                        ${stats.variants_created.medium ? `
+                        <div class="flex justify-between">
+                            <span class="text-gray-700">Medium:</span>
+                            <span class="text-gray-600">${formatFileSize(stats.file_sizes.medium)}</span>
+                        </div>` : ''}
+                        ${stats.variants_created.large ? `
+                        <div class="flex justify-between">
+                            <span class="text-gray-700">Large:</span>
+                            <span class="text-gray-600">${formatFileSize(stats.file_sizes.large)}</span>
+                        </div>` : ''}
+                        <hr class="border-gray-200">
+                        <div class="flex justify-between font-medium">
+                            <span class="text-gray-700">Total Variants:</span>
+                            <span class="text-gray-800">${formatFileSize(stats.file_sizes.total_variants)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optimization Results -->
+            <div class="mb-4 p-3 bg-white rounded-lg border border-green-100">
+                <h4 class="font-semibold text-gray-800 mb-2">🎯 Optimization Results</h4>
+                <div class="text-sm flex gap-8">
+                    <div>
+                        <span class="font-medium text-gray-700">Space Saved:</span>
+                        <span class="text-green-600 font-semibold">${stats.space_saved > 0 ? formatFileSize(stats.space_saved) : 'N/A'}</span>
+                    </div>
+                    <div>
+                        <span class="font-medium text-gray-700">Compression:</span>
+                        <span class="text-green-600 font-semibold">${stats.compression_ratio > 0 ? stats.compression_ratio + '%' : 'N/A'}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generated Variants -->
+            <div class="p-3 bg-white rounded-lg border border-green-100">
+                <h4 class="font-semibold text-gray-800 mb-2">✨ Generated Variants</h4>
+                <div class="flex flex-wrap gap-2">
+                    ${stats.variants_created.thumbnail ? '<span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">📱 Thumbnail (150px)</span>' : ''}
+                    ${stats.variants_created.medium ? '<span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">🖥️ Medium (500px)</span>' : ''}
+                    ${stats.variants_created.large ? '<span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">🖼️ Large (1000px)</span>' : ''}
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Insert statistics after the preview image
+    const previewImage = document.getElementById('previewImage');
+    previewImage.insertAdjacentHTML('afterend', statisticsHtml);
+    document.querySelector('#processingModal h2').style.display = 'none';
+    document.getElementById('processStatus').style.display = 'none';
+    document.getElementById('progressBar').parentElement.style.display = 'none';
+    document.getElementById('closeModal').classList.remove('hidden');
+}
+
+// Format file size helper
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
 // Resumable Chunked Upload Implementation
@@ -402,7 +583,10 @@ class ChunkedUploader {
     }
 
     updateProgress(percentage, message) {
-        document.getElementById('progressBar').style.width = percentage + '%';
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        progressBar.style.width = percentage + '%';
+        progressText.textContent = percentage > 10 ? percentage + '%' : '';
         document.getElementById('processStatus').textContent = message;
     }
 }

@@ -18,6 +18,9 @@
             nav {
                 position: sticky !important;
             }
+            #progressBar{
+                background: blue;:
+            }
         </style>
     </head>
     <body class="font-sans antialiased">

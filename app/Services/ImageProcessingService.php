@@ -20,7 +20,7 @@ class ImageProcessingService
     {
         try {
             $image->markProcessing();
-            $image->updateProgress(10);
+            $image->updateProgress(5);
 
             $originalPath = Storage::disk('local')->path($image->original_path);
 
@@ -29,22 +29,25 @@ class ImageProcessingService
                 throw new \Exception("Original image file not found: {$originalPath}");
             }
 
+            $image->updateProgress(10);
             $img = $this->manager->read($originalPath);
 
             // Ensure images directory exists
             Storage::disk('local')->makeDirectory('public/images');
+            $image->updateProgress(15);
 
-            // Step 1: Thumbnail (30%)
-            $image->updateProgress(30);
+            // Step 1: Thumbnail (20% - 40%)
+            $image->updateProgress(20);
             $thumbnail = $this->resizeAndSave($img, 150, 'thumb_');
+            $image->updateProgress(40);
 
-            // Step 2: Medium (60%)
-            $image->updateProgress(60);
+            // Step 2: Medium (40% - 70%)
             $medium = $this->resizeAndSave($img, 500, 'medium_');
+            $image->updateProgress(70);
 
-            // Step 3: Large (90%)
-            $image->updateProgress(90);
+            // Step 3: Large (70% - 95%)
             $large = $this->resizeAndSave($img, 1000, 'large_');
+            $image->updateProgress(95);
 
             $image->update([
                 'thumbnail_path' => $thumbnail,
